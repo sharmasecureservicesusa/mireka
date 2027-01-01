@@ -2,10 +2,8 @@ package mireka.list;
 
 import java.util.regex.Pattern;
 
-import javax.mail.MessagingException;
-
-import mireka.smtp.EnhancedStatus;
 import mireka.smtp.RejectExceptionExt;
+import mireka.transmission.Mail;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,19 +18,15 @@ public class SubjectRegexpValidator implements MailValidator {
     private Pattern pattern;
 
     @Override
-    public boolean shouldBeAccepted(ParsedMail mail) throws RejectExceptionExt {
-        try {
-            String subject = mail.getMimeMessage().getSubject();
-            if (subject == null)
-                subject = "";
-            boolean result = pattern.matcher(subject).matches();
-            if (result)
-                logger.debug("Mail accepted, subject matches "
-                        + pattern.toString());
-            return result;
-        } catch (MessagingException e) {
-            throw new RejectExceptionExt(EnhancedStatus.BAD_MESSAGE_BODY);
-        }
+    public boolean shouldBeAccepted(Mail mail) throws RejectExceptionExt {
+        String subject = mail.maildata.getSubject();
+
+        if (subject == null)
+            subject = "";
+        boolean result = pattern.matcher(subject).matches();
+        if (result)
+            logger.debug("Mail accepted, subject matches " + pattern.toString());
+        return result;
     }
 
     /**

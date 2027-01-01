@@ -1,11 +1,9 @@
 package mireka.destination;
 
-import java.io.IOException;
-
-import mireka.address.ReversePath;
 import mireka.filter.RecipientContext;
 import mireka.smtp.RejectExceptionExt;
 import mireka.smtp.UnknownUserException;
+import mireka.smtp.address.ReversePath;
 import mireka.transmission.Mail;
 
 /**
@@ -45,7 +43,7 @@ public class UnknownRecipientDestination implements SessionDestination {
         }
 
         @Override
-        public void data(Mail mail) throws RejectExceptionExt, IOException {
+        public void data(Mail mail) throws RejectExceptionExt {
             // nothing to do
 
         }

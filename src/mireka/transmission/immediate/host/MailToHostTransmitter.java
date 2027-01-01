@@ -4,10 +4,9 @@ import java.io.IOException;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.List;
-
-import mireka.address.Recipient;
 import mireka.smtp.EnhancedStatus;
 import mireka.smtp.SendException;
+import mireka.smtp.address.Recipient;
 import mireka.smtp.client.MtaAddress;
 import mireka.smtp.client.SmtpClient;
 import mireka.transmission.Mail;
@@ -16,7 +15,6 @@ import mireka.transmission.immediate.RecipientRejection;
 import mireka.transmission.immediate.RecipientsWereRejectedException;
 import mireka.transmission.immediate.RemoteMtaErrorResponseException;
 import mireka.transmission.queuing.LogIdFactory;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.subethamail.smtp.client.SMTPException;
@@ -107,7 +105,7 @@ public class MailToHostTransmitter {
             throws IOException {
         SmartClientOutputStreamAdapter out =
                 new SmartClientOutputStreamAdapter(smartClient);
-        mail.mailData.writeTo(out);
+        mail.maildata.writeTo(out);
     }
 
     /**

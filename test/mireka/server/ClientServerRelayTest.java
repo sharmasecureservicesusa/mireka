@@ -1,19 +1,19 @@
 package mireka.server;
 
-import static org.junit.Assert.assertThat;
+import static org.junit.Assert.*;
 
 import java.io.IOException;
 
 import mireka.ArrayEndsWith;
 import mireka.ExampleAddress;
-import mireka.ExampleMailData;
+import mireka.ExampleMaildataFile;
 import mireka.destination.DestinationProcessorFilter;
+import mireka.filter.FilterChain;
 import mireka.filter.local.AcceptAllRecipient;
 import mireka.filter.local.LookupDestinationFilter;
 import mireka.filter.local.table.RecipientSpecificationDestinationPair;
 import mireka.filter.local.table.RecipientSpecificationFactory;
 import mireka.filter.proxy.RelayDestination;
-import mireka.filterchain.Filters;
 import mireka.smtp.client.BackendServer;
 import mireka.smtp.client.ClientFactory;
 import mireka.smtp.server.MessageHandlerFactoryImpl;
@@ -38,7 +38,7 @@ public class ClientServerRelayTest {
     }
 
     private void setupSmtpService() {
-        Filters filters = createFilters();
+        FilterChain filters = createFilters();
 
         MessageHandlerFactoryImpl handlerFactoryImpl =
                 new MessageHandlerFactoryImpl();
@@ -48,8 +48,8 @@ public class ClientServerRelayTest {
         smtpServer.start();
     }
 
-    private Filters createFilters() {
-        Filters filters = new Filters();
+    private FilterChain createFilters() {
+        FilterChain filters = new FilterChain();
 
         ClientFactory client = new ClientFactory();
         client.setHelo("relay.localdomain");
@@ -92,7 +92,7 @@ public class ClientServerRelayTest {
         client.from("john@example.com");
         client.to("jane@example.com");
         client.dataStart();
-        byte[] exampleMail = ExampleMailData.simple().bytes;
+        byte[] exampleMail = ExampleMaildataFile.simple().bytes;
         client.dataWrite(exampleMail, exampleMail.length);
         client.dataEnd();
         client.quit();

@@ -1,63 +1,72 @@
 package mireka.filter.builtin;
 
-import static org.mockito.Mockito.*;
+import static org.junit.Assert.*;
 
 import java.io.IOException;
 
-import mireka.ExampleMailData;
-import mireka.MailData;
-import mireka.MailDataWithSameContent;
-import mireka.filter.Filter;
-import mireka.filter.FilterChain;
+import mireka.ExampleMaildataFile;
+import mireka.IsStreamEquals;
+import mireka.filter.FilterSession;
+import mireka.filter.MailTransaction;
 import mireka.filter.misc.RejectLargeMail;
-import mireka.smtp.RejectExceptionExt;
+import mockit.Injectable;
+import mockit.Mocked;
+import mockit.Verifications;
 
 import org.junit.Before;
 import org.junit.Test;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Matchers;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.subethamail.smtp.TooMuchDataException;
 
 public class RejectLargeMailTest {
-    @Mock
-    private FilterChain chain;
-    private Filter filter;
+    @Mocked
+    // Do not mock the entire type because the tested object is the same type
+    @Injectable
+    private FilterSession nextLink;
+
+    private FilterSession tested;
+
+    private MailTransaction transaction = new MailTransaction(null);
 
     @Before
     public void setup() {
-        MockitoAnnotations.initMocks(this);
-
         RejectLargeMail rejectLargeMail = new RejectLargeMail();
         rejectLargeMail.setMaxAllowedSize(3000);
-        filter = rejectLargeMail.createInstance(null);
-        filter.setChain(chain);
+        tested = rejectLargeMail.createSession();
+        tested.setNextLink(nextLink);
+        tested.setMailTransaction(transaction);
     }
 
     @Test
-    public void testSmallMail() throws TooMuchDataException,
-            RejectExceptionExt, IOException {
-        filter.data(ExampleMailData.simple());
+    public void testSmallMail() {
 
-        verify(chain).data(exampleSimpleMail());
-    }
+        transaction.dataStream =
+                ExampleMaildataFile.simple().getInputStream();
+        tested.dataStream();
 
-    private MailData exampleSimpleMail() {
-        return Matchers.argThat(new MailDataWithSameContent(ExampleMailData
-                .simple()));
+        new Verifications() {
+            {
+                nextLink.dataStream();
+            }
+        };
+
+        assertThat(transaction.dataStream, new IsStreamEquals(
+                ExampleMaildataFile.simple().getInputStream()));
     }
 
     @Test(expected = TooMuchDataException.class)
-    public void testLargeMail() throws TooMuchDataException,
-            RejectExceptionExt, IOException {
-        filter.data(ExampleMailData.mail4k());
+    public void testLargeMail() throws TooMuchDataException, IOException {
 
-        ArgumentCaptor<MailData> producedMailDataArgument =
-                ArgumentCaptor.forClass(MailData.class);
-        verify(chain).data(producedMailDataArgument.capture());
-        MailData producedMailData = producedMailDataArgument.getValue();
-        byte[] buffer = new byte[5000]; // larger then allowed
-        producedMailData.getInputStream().read(buffer);
+        transaction.dataStream =
+                ExampleMaildataFile.mail4k().getInputStream();
+
+        tested.dataStream();
+
+        new Verifications() {
+            {
+                nextLink.dataStream();
+            }
+        };
+
+        transaction.dataStream.read(new byte[5000]); // larger then allowed
     }
 }

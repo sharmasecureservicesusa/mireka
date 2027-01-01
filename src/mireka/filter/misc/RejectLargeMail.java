@@ -2,25 +2,19 @@ package mireka.filter.misc;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 
-import mireka.MailData;
-import mireka.filter.AbstractFilter;
-import mireka.filter.Filter;
-import mireka.filter.FilterType;
 import mireka.filter.MailTransaction;
-import mireka.smtp.RejectExceptionExt;
-import mireka.util.StreamCopier;
+import mireka.filter.StatelessFilter;
 
 import org.subethamail.smtp.TooMuchDataException;
 
-public class RejectLargeMail implements FilterType {
-    private int maxAllowedSize = 20000000;
-
-    @Override
-    public Filter createInstance(MailTransaction mailTransaction) {
-        return new FilterImpl(mailTransaction);
-    }
+/**
+ * This filter rejects the mail data if it is larger than the configured limit.
+ * It installs a wrapper around the mail data stream, which throws an exception
+ * if the stream would return more bytes than the configured limit.
+ */
+public class RejectLargeMail extends StatelessFilter {
+    private int maxAllowedSize = 25000000;
 
     /**
      * @x.category GETSET
@@ -36,42 +30,11 @@ public class RejectLargeMail implements FilterType {
         this.maxAllowedSize = maxAllowedSize;
     }
 
-    private class FilterImpl extends AbstractFilter {
-
-        public FilterImpl(MailTransaction mailTransaction) {
-            super(mailTransaction);
-        }
-
-        @Override
-        public void data(MailData data) throws RejectExceptionExt,
-                TooMuchDataException, IOException {
-            chain.data(new LengthLimitingMailData(data));
-        }
-    }
-
-    private final class LengthLimitingMailData implements MailData {
-        private final MailData wrappedMailData;
-
-        public LengthLimitingMailData(MailData sourceMailData) {
-            this.wrappedMailData = sourceMailData;
-        }
-
-        @Override
-        public InputStream getInputStream() throws IOException {
-            return new LengthLimitingInputStream(
-                    wrappedMailData.getInputStream(), maxAllowedSize);
-        }
-
-        @Override
-        public void writeTo(OutputStream out) throws IOException {
-            StreamCopier.writeMailDataInputStreamIntoOutputStream(this, out);
-        }
-
-        @Override
-        public void dispose() {
-            wrappedMailData.dispose();
-        }
-
+    @Override
+    public void dataStream(MailTransaction transaction) {
+        transaction.dataStream =
+                new LengthLimitingInputStream(transaction.dataStream,
+                        maxAllowedSize);
     }
 
     private final class LengthLimitingInputStream extends

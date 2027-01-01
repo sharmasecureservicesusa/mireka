@@ -1,6 +1,6 @@
 package mireka;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.*;
 
 import java.io.IOException;
 import java.net.UnknownHostException;
@@ -16,8 +16,8 @@ import javax.mail.Store;
 import javax.mail.URLName;
 
 import mireka.destination.DestinationProcessorFilter;
+import mireka.filter.FilterChain;
 import mireka.filter.local.LookupDestinationFilter;
-import mireka.filterchain.Filters;
 import mireka.login.GlobalUser;
 import mireka.login.GlobalUsers;
 import mireka.login.GlobalUsersLoginSpecification;
@@ -59,7 +59,7 @@ public class MxPopTest extends TempDirectory {
         client.from("jane@example.com");
         client.to("john@example.com");
         client.dataStart();
-        byte[] exampleMail = ExampleMailData.simple().bytes;
+        byte[] exampleMail = ExampleMaildataFile.simple().bytes;
         client.dataWrite(exampleMail, exampleMail.length);
         client.dataEnd();
         client.quit();
@@ -118,7 +118,7 @@ public class MxPopTest extends TempDirectory {
         lookupDestinationFilter
                 .setRecipientDestinationMapper(recipientDestinationMapper);
 
-        Filters filters = new Filters();
+        FilterChain filters = new FilterChain();
         filters.addFilter(lookupDestinationFilter);
         filters.addFilter(new DestinationProcessorFilter());
 
